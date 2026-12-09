@@ -212,6 +212,8 @@ test('订单已取消等终态不必等明细', async () => {
 const SLOT_TASK = {project: 'badminton', date: '2026-11-25', time: '21:00-22:00'};
 const FREE_12 = {status: 'available', chosen: {court: '12号'}, entries: [{court: '12号'}, {court: '13号'}]};
 const NOT_LOADED = {status: 'unknown', message: '目标时间表未加载或定位不唯一'};
+// 12-04 早上首枪的现场读数：页面壳在，但日期条和选场表都没渲染出来。
+const WRONG_DATE = {status: 'wrong_date', message: '当前选中日期不是12月4日（页面显示：读不到日期）'};
 const ALL_TAKEN = {status: 'fully_booked', entries: [{court: '12号'}]};
 
 /** 假的选场页：按脚本依次回答 inspectSlots；记下每次读表的时刻与 reload 次数。 */
@@ -269,6 +271,28 @@ test('抢场窗口：窗口结束仍没放出可选场，就把最后一次读�
   const released = logs.find(([event]) => event === '放场瞬间');
   assert.ok(released && released[1].status === 'fully_booked');
   assert.ok(page.calls.evaluate <= 4, '窗口一到就停，不会一直盯下去');
+});
+
+test('抢场窗口：页面是没渲染完的空壳（wrong_date）也要整页刷新，而不是空等整个窗口', async () => {
+  const releaseAt = Date.now() - 50;
+  const {flow, logs} = makeFlow({releaseAt, releaseWindowMs: 500});
+  const page = fakeSlotPage([WRONG_DATE]);
+  const slots = await flow.watchForSlot(page, SLOT_TASK);
+  assert.equal(slots.status, 'wrong_date');
+  assert.ok(page.calls.reload >= 1, 'wrong_date 必须触发刷新（12-04 首枪就卡在这）');
+  assert.ok(logs.some(([event]) => event === '窗口内刷新选场页面'), '刷新要留日志');
+  // 500ms 窗口、RELEASE_RELOAD_MS=600：刷一次就够，不能变成刷屏。
+  assert.ok(page.calls.reload <= 4, `刷新次数要受 RELEASE_RELOAD_MS 节流约束（reload=${page.calls.reload}）`);
+});
+
+test('抢场窗口：刷新之后读到真实表格就交回去', async () => {
+  const releaseAt = Date.now() - 1500;
+  const {flow} = makeFlow({releaseAt, releaseWindowMs: 5000});
+  const page = fakeSlotPage([WRONG_DATE, WRONG_DATE, FREE_12]);
+  const slots = await flow.watchForSlot(page, SLOT_TASK);
+  assert.equal(slots.status, 'available');
+  assert.equal(slots.chosen.court, '12号');
+  assert.ok(page.calls.reload >= 1, '空壳那一轮要刷新过');
 });
 
 test('inReleaseWindow：只在 [T−2s, T+窗口] 里为真', async () => {

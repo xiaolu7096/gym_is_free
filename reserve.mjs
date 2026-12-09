@@ -209,18 +209,20 @@ try {
         距放场毫秒: Date.now() - task.startAt.at
       });
       const page = await flow.reservationPage();
+      const reloadStart = Date.now();
       await page.reload({waitUntil: 'domcontentloaded'}).catch(async () => {
         await page.goto(flow.target, {waitUntil: 'domcontentloaded'});
       });
+      await taskLog('进入窗口时刷新选场页面', {耗时毫秒: Date.now() - reloadStart, url: page.url()});
       await flow.ensureAtTarget(page);
       if (!page.url().startsWith(flow.target)) {
         // 闸门没点掉或掉回登录页时，后面 6 次重试都会对着错页面白打——窗口里直接报出来。
         await taskLog('抢场窗口里没到达预约页', {page: page.url()});
         throw new Error('抢场前没有到达预约页：登录或「统一身份认证登录」闸门没过');
       }
-      // 窗口里不硬等表格：格子可能到点才出现，交给 bookAttempt 的 watchForSlot；
+      // 窗口里不硬等表格：格子可能到点才出现，交给 bookAttempt 的 watchForSlot（它会自己反复刷新）；
       // 等不到时把站点自己写的放场提示带进日志（目标日期不可约时就是它）。
-      await flow.waitTable(page, {timeoutMs: 3000}).catch(async () => {
+      await flow.waitTable(page, {timeoutMs: 700}).catch(async () => {
         const surface = await page.evaluate(readReserveSurface).catch(() => null);
         await taskLog('选场表格还没渲染出来，交给盯表循环', {站点提示: surface?.hint || null, 格子数: surface?.cells ?? null});
       });
