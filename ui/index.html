@@ -152,16 +152,18 @@
     ['gym', '一层健身房（129）'],
     ['pingpong', '乒乓球（124）'],
     ['badminton', '羽毛球（120）'],
+    ['badminton4', '四组团羽毛球（126）'],
     ['treadmill', '跑步机（125）'],
     ['tennis', '室外网球场（153）']
   ];
   // 格子长度与可选时段窗口都随项目变（站点规则）：跑步机按 0.5 小时订，其余按 1 小时；
-  // 健身房/跑步机 11:00 起，乒乓球/羽毛球/网球 16:00 起。真正的来源是 /api/state 的 slotMinutes / slotWindows。
-  const slotMinutes = {gym: 60, pingpong: 60, badminton: 60, treadmill: 30, tennis: 60};
+  // 健身房/跑步机 11:00 起，乒乓球/羽毛球/网球 16:00 起，四组团羽毛球 09:00 起（2026-12-06 扫描表头）。真正的来源是 /api/state 的 slotMinutes / slotWindows。
+  const slotMinutes = {gym: 60, pingpong: 60, badminton: 60, badminton4: 60, treadmill: 30, tennis: 60};
   const slotWindows = {
     gym: {start: '11:00', end: '22:00'},
     pingpong: {start: '16:00', end: '22:00'},
     badminton: {start: '16:00', end: '22:00'},
+    badminton4: {start: '09:00', end: '22:00'},
     treadmill: {start: '11:00', end: '22:00'},
     tennis: {start: '16:00', end: '22:00'}
   };

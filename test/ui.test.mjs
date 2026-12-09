@@ -122,6 +122,9 @@ test('控制台：静态页、状态接口、参数校验', async t => {
   assert.deepEqual(state.slotWindows.badminton, {start: '16:00', end: '22:00'});
   assert.deepEqual(state.slotWindows.pingpong, {start: '16:00', end: '22:00'});
   assert.deepEqual(state.slotWindows.tennis, {start: '16:00', end: '22:00'});
+  // 2026-12-06 新加的四组团羽毛球（id 126）：表头从 09:00 起，22:00 之后待探（见 lib/task.mjs 的注释）
+  assert.equal(state.projects.badminton4, '羽毛球');
+  assert.deepEqual(state.slotWindows.badminton4, {start: '09:00', end: '22:00'});
   // 项目下拉现在是每个任务卡片自己建的，选项表在页面脚本里
   assert.match(html, /\['treadmill', '跑步机（125）'\]/);
   // 结束后保持打开的秒数可以留空（按运行方式默认），页面上得有这个入口
