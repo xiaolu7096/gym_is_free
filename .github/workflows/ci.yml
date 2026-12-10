@@ -1,0 +1,43 @@
+name: CI
+
+# 只做"离线能自证"的那部分：单元测试 + 文档锚点。
+# 故意不跑 `npm run test:browser`（test/browser-smoke.mjs）：它要用本机已装的
+# Chrome、并且会连真实站点，CI runner 上既没有 Chrome 也不该去碰站点。
+# 浏览器链路仍然只能在本机人工验收，见 docs/architecture.md#验证入口。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: node 22 / windows
+    # 用 windows 而不是 ubuntu：这套东西的真实运行环境就是 Windows
+    # （启动器是 .cmd/.ps1，识别服务走 PowerShell 路径，测试里有盘符样例），
+    # CI 的作用是"守住这台机器上能跑"，不是证明跨平台。
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      # 用 ci 而不是 install：严格按 package-lock.json 装，
+      # lockfile 与 package.json 不同步时直接失败 —— 这正是"同学克隆下来跑不了"的
+      # 最常见原因之一（版本漂移），必须让它在 CI 里先炸，而不是在别人机器上炸。
+      - name: 安装依赖（严格按 lockfile）
+        run: npm ci
+
+      - name: 离线单元测试
+        run: npm test
+
+      - name: 文档锚点检查
+        run: npm run check:anchors
