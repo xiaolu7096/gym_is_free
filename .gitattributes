@@ -1,0 +1,14 @@
+# 行尾统一：仓库里一律存 LF，检出到工作区时再按下面的规则转换。
+#
+# 起因：本机系统级 gitconfig 是 core.autocrlf=true（见 docs/versioning.md），
+# 它让同一份代码在不同机器/不同编辑器下检出成不同的行尾，于是"只改了一行"
+# 也可能整文件重写，diff 里全是噪音，PR 无法 review，甚至让 .cmd 启动器
+# 在别人的机器上莫名其妙地跑不起来。仓库自带 .gitattributes 后，规则跟着
+# 仓库走，不再依赖每个人的本机设置。
+* text=auto eol=lf
+
+# Windows 批处理与 PowerShell 启动器必须带 CRLF。
+# cmd.exe 解析 LF-only 的 .cmd 时，在部分组合下会吃掉行首字符
+# （跳到标签、行首 `rem` 之类尤其容易炸），所以这两个后缀强制 CRLF。
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
