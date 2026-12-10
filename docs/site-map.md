@@ -75,7 +75,7 @@ id 用 `GET /venue-server/api/front/website/venues?page=0&size=10` 一次拿全�
 | `GET /venue-server/api/reservation/day/info` **[探针]** | 当天放场/状态数据（我的只读探针用它比对表头；参数形态看 `test/_probe-parallel.mjs`） |
 | `GET /venue-server/api/front/website/protocols/code/WEBSITE_DECLARE` **[探针]** | 使用须知正文（0.5/1 小时、08:00 开放、提前 1 小时取消等规则的出处） |
 | `/captcha/check` **[代码]** | 点选验证码回执 |
-| `/venue-server/api/reservation/order/submit`、`/venue-server/api/orders/mine` **[待验证，来自已归档的 V2 平行实现]** | 提交订单／我的订单的接口形态；**V2 那套已归档到 `archive/v2-impl` 分支、不在现行链路里**，要用先自己探一遍再加进代码 |
+| `/venue-server/api/reservation/order/submit`、`/venue-server/api/orders/mine` **[待验证，来自已归档的 V2 平行实现]** | 提交订单／我的订单的接口形态；**V2 那套已离线归档（见 [版本与历史](versioning.md)）、不在现行链路里**，要用先自己探一遍再加进代码 |
 
 ## 4. 这份地图怎么维护
 
