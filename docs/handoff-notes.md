@@ -2,11 +2,11 @@
 
 一句话定位：本仓库（V2）是 V1 的**保行为重构 + 增量改进**；V1 在另一份工作区（本机路径写在被忽略的 `config.local.json` 的 `v1Path`，默认 `..\court_helper_ds`）。日常入口是网页控制台（`npm run ui`，18776）与命令行（`npm run reserve`）；先读[架构](architecture.md)开头的模块地图（按“要改什么”排），排障看[排障索引](troubleshooting.md)，抢场改造的待办看[抢场优化清单](rush-optimization.md)。
 
-> 根目录那 4 份中文运营 Markdown（`场地预约完整流程.md`、`场地预约操作记录.md`、`自动预约使用说明.md`、`环境修复记录.md`）是**从 V1 抄来的历史记录**，被 `.gitignore` 忽略、不在搜索范围里；里面的端口（18766）和路径都属于 V1，别当成 V2 现状。
+> 根目录那 4 份中文运营 Markdown（`场地预约完整流程.md`、`场地预约操作记录.md`、`自动预约使用说明.md`、`环境修复记录.md`）是 **V1 时代的历史归档**，被 `.gitignore` 忽略、不在搜索范围里；里面的端口（18766）和路径都属于 V1，别当成 V2 现状。V2 自己的历史（含 V1 那 44 条、以及两条旧备份分支）已于 2026-12-10 收口：正史只剩 `main`，老历史离线归档，来龙去脉见[版本与历史](versioning.md)。
 
 ## 0. 一页速查
 
-- 验收：`npm test`（当前 **144 项 / 141 通过 / 0 失败 / 3 跳过**——3 个跳过是沙箱里起不了 Chrome 的滑块用例）+ `npm run test:browser`。改了 `lib/` 的行数后跑 `npm run check:anchors`（当前 54 个锚点）。
+- 验收：`npm test`（2026-12-10 时点 **157 项 / 154 通过 / 0 失败 / 3 跳过**——3 个跳过是沙箱里起不了 Chrome 的滑块用例；这个数字会随用例增加而漂，以实际输出为准）+ `npm run test:browser`。改了 `lib/` 的行数后跑 `npm run check:anchors`（同时点 56 个锚点）。CI 会在 push / PR 时跑前两项的离线部分。
 - 沙箱与权限：写 `.git`（branch/commit/checkout）、删 `test/` 下的文件、启动 Chrome 都需要 `sandbox_permissions: danger-full-access`。子进程（node、pwsh）**写不了** `docs/`、`test/`（`EPERM`），改这些目录要用文件工具。
 - 环境：这里的 `pwsh` 是 **Windows PowerShell 5.1**——读 UTF-8 日志要 `Get-Content -Encoding UTF8`；`>` 重定向按 UTF-16LE 写；**`.ps1` 必须存成 UTF-8 with BOM**，否则 5.1 按 GBK 解析会报语法错（`tools/save-login.ps1` 踩过）。
 - 起浏览器：必须 `channel: 'chrome'`（Playwright 自带 chromium 没装）。沙箱里 `node --test` 默认隔离会 `spawn EPERM`，所以本仓库的测试脚本用 `--test-isolation=none`。
