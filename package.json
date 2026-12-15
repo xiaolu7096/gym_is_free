@@ -7,7 +7,7 @@
   "scripts": {
     "ui": "node ui/server.mjs",
     "reserve": "node reserve.mjs",
-    "test": "node --test --test-isolation=none test/*.test.mjs",
+    "test": "node --test --experimental-test-isolation=none test/*.test.mjs",
     "test:browser": "node test/browser-smoke.mjs",
     "check:anchors": "node tools/check-doc-anchors.mjs"
   },
