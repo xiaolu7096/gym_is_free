@@ -9,7 +9,7 @@
 - 验收：`npm test`（2026-12-10 时点 **157 项 / 154 通过 / 0 失败 / 3 跳过**——3 个跳过是沙箱里起不了 Chrome 的滑块用例；这个数字会随用例增加而漂，以实际输出为准）+ `npm run test:browser`。改了 `lib/` 的行数后跑 `npm run check:anchors`（同时点 56 个锚点）。CI 会在 push / PR 时跑前两项的离线部分。
 - 沙箱与权限：写 `.git`（branch/commit/checkout）、删 `test/` 下的文件、启动 Chrome 都需要 `sandbox_permissions: danger-full-access`。子进程（node、pwsh）**写不了** `docs/`、`test/`（`EPERM`），改这些目录要用文件工具。
 - 环境：这里的 `pwsh` 是 **Windows PowerShell 5.1**——读 UTF-8 日志要 `Get-Content -Encoding UTF8`；`>` 重定向按 UTF-16LE 写；**`.ps1` 必须存成 UTF-8 with BOM**，否则 5.1 按 GBK 解析会报语法错（`tools/save-login.ps1` 踩过）。
-- 起浏览器：必须 `channel: 'chrome'`（Playwright 自带 chromium 没装）。沙箱里 `node --test` 默认隔离会 `spawn EPERM`，所以本仓库的测试脚本用 `--test-isolation=none`。
+- 起浏览器：必须 `channel: 'chrome'`（Playwright 自带 chromium 没装）。沙箱里 `node --test` 默认隔离会 `spawn EPERM`，所以本仓库的测试脚本用 `--experimental-test-isolation=none`。
 
 ## 1. 硬规则（违反会造成真实损失）
 
